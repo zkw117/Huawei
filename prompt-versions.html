@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>各版提示词原文与 Dev 效果</title>
+<style>
+  :root {
+    --bg:#f4f1ea; --paper:#fffdf8; --ink:#1c1915; --muted:#5e584e; --line:#e3dccf;
+    --good:#1f6b45; --bad:#8d2b2b; --accent:#2c4a6e; --best:#e7f4ec;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 "Songti SC","Noto Serif SC",serif; }
+  header, main { max-width:1120px; margin:0 auto; padding:28px 20px 64px; }
+  h1 { margin:0 0 8px; font-size:30px; line-height:1.25; }
+  h2 { margin:36px 0 10px; font-size:22px; }
+  h3 { margin:22px 0 8px; font-size:18px; }
+  p { margin:8px 0 12px; }
+  .note { color:var(--muted); font-size:14px; }
+  nav { display:flex; flex-wrap:wrap; gap:8px 14px; margin:16px 0; font:14px "Segoe UI","Noto Sans SC",sans-serif; }
+  nav a { color:var(--accent); text-decoration:none; }
+  .findings { display:grid; gap:10px; }
+  .finding { background:var(--paper); border:1px solid var(--line); border-left:4px solid var(--accent); padding:12px 14px; }
+  table { width:100%; border-collapse:collapse; background:var(--paper); font:14px/1.4 "Segoe UI","Noto Sans SC",sans-serif; font-variant-numeric:tabular-nums; }
+  th, td { border-bottom:1px solid var(--line); padding:7px 8px; text-align:right; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align:left; }
+  th { background:#efeae1; }
+  td.best { background:var(--best); color:var(--good); }
+  tr.sent td { background:#f7f4ee; }
+  tr.sent td.best { background:var(--best); }
+  tr.mean td { background:#f7f3ea; border-top:2px solid #d9d0bf; }
+  .up { color:var(--good); }
+  .down { color:var(--bad); }
+  .flat { color:var(--muted); }
+  .id { color:var(--muted); font-size:12px; }
+  pre {
+    white-space:pre-wrap; background:var(--paper); border:1px solid var(--line);
+    padding:12px 14px; font:13px/1.5 ui-monospace,Consolas,monospace; overflow:auto;
+  }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .label { font:13px "Segoe UI","Noto Sans SC",sans-serif; color:var(--muted); margin-bottom:4px; }
+  article.prompt { margin:0 0 18px; }
+  @media (max-width:800px) { .two { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>各版提示词原文，以及哪一版效果最好</h1>
+  <p>比较的是训练和推理共用的用户提示词。图片放在提示词前面，不另加 system。排名指标是官方 BERTScore-F1。下面分数都来自当时的官方 Dev，国家赛道题数是 14 日删减前的集合。</p>
+  <p class="note">页面只放提示词模板和汇总分数，不放题目和答案。</p>
+  <nav>
+    <a href="#best">结论</a>
+    <a href="#text">三版原文</a>
+    <a href="#tracks">17 个赛道填好的提示词</a>
+    <a href="#scores">17 语对照</a>
+    <a href="#english">英语上的官方提示词</a>
+    <a href="#later">后面几轮用的是哪一版</a>
+  </nav>
+</header>
+<main>
+<section id="best">
+  <h2>结论</h2>
+  <div class="findings">
+    <div class="finding"><strong>17 语一起训时，第二套提示词最好。</strong>两套都从原始权重训 1 个 epoch。第一套 17 语平均 F1 是 0.863208，第二套是 0.864704，第二套高 +0.001496。17 条赛道里，第二套更高的有 12 条，第一套更高的有 5 条。</div>
+    <div class="finding"><strong>第二套改了两处措辞。</strong>问题行从 “Question (transcribed from speech):” 改成 “Question :”。短语提示去掉 “1 to 5 words”，不再限制答案长度。句子提示其余句子不变。</div>
+    <div class="finding"><strong>第一套仍更高的 5 条是：现代标准阿拉伯语、埃及阿拉伯语、印地语、意大利语、僧伽罗语。</strong>差距都小于 0.0025。第二套拉开最大的是尼泊尔语 +0.008366、阿萨姆语 +0.005057、泰卢固语 +0.004466。</div>
+    <div class="finding"><strong>官方提示词只在英语上完整比过，没有超过第二套。</strong>英语 17 语混训第二套是 0.865764。官方提示词英语单语从头训是 0.865256。第二套英语单语权重改用官方提示词只做推理，降到 0.864267。英语单语第二套本身是 0.866095，这是英语上目前最高的一次，但它和 17 语混训不是同一种训练设置。</div>
+  </div>
+</section>
+
+<section id="text">
+  <h2>三版原文</h2>
+  <p>第一套和第二套都按题型分成句子版和短语版。英语、现代标准阿拉伯语、埃及阿拉伯语、黎凡特阿拉伯语用句子版；其余 13 条赛道用短语版。官方提示词不区分题型，也不写 Context 行。</p>
+  <h3>第一套 · 句子版</h3>
+  <pre>Context: {region}.
+Question (transcribed from speech): {question}
+Examine the image and answer the question directly in 1 to 2 concise sentences in {language}. Include the exact entity name or cultural fact if relevant. Do not repeat the question, do not add greetings or explanations, and output only the answer.</pre>
+  <h3>第一套 · 短语版</h3>
+  <pre>Context: {region}.
+Question (transcribed from speech): {question}
+Examine the image and give the direct, minimal answer in {language} as a single word, number, or short phrase (1 to 5 words). If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+  <h3>第二套 · 句子版</h3>
+  <pre>Context: {region}.
+Question : {question}
+Examine the image and answer the question directly in 1 to 2 concise sentences in {language}. Include the exact entity name or cultural fact if relevant. Do not repeat the question, do not add greetings or explanations, and output only the answer.</pre>
+  <h3>第二套 · 短语版</h3>
+  <pre>Context: {region}.
+Question : {question}
+Examine the image and give the direct, minimal answer in {language} as a single word, number, or short phrase. If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+  <h3>官方提示词</h3>
+  <pre>Answer the question about the image in one or two sentences, in {language}. Give only the answer.</pre>
+  <p class="note">{region} 和 {language} 按赛道官方名称填写。{question} 换成该条题目。官方提示词只替换 {language}。</p>
+</section>
+
+<section id="tracks">
+  <h2>17 个赛道填好的第一套和第二套</h2>
+  <p>这里保留 {question} 占位，不写入真实题目。</p>
+  
+<article class="prompt">
+  <h3>英语 · mena_en · 句子</h3>
+  <p class="note">这条赛道上更好的是第二套。第一套 F1 0.865039，第二套 F1 0.865764，差值 +0.000725。</p>
+  <div class="two">
+    <div>
+      <div class="label">第一套</div>
+      <pre>Context: Middle East &amp; North Africa.
+Question (transcribed from speech): {question}
+Examine the image and answer the question directly in 1 to 2 concise sentences in English. Include the exact entity name or cultural fact if relevant. Do not repeat the question, do not add greetings or explanations, and output only the answer.</pre>
+    </div>
+    <div>
+      <div class="label">第二套</div>
+      <pre>Context: Middle East &amp; North Africa.
+Question : {question}
+Examine the image and answer the question directly in 1 to 2 concise sentences in English. Include the exact entity name or cultural fact if relevant. Do not repeat the question, do not add greetings or explanations, and output only the answer.</pre>
+    </div>
+  </div>
+</article>
+<article class="prompt">
+  <h3>现代标准阿拉伯语 · mena_msa · 句子</h3>
+  <p class="note">这条赛道上更好的是第一套。第一套 F1 0.796793，第二套 F1 0.795958，差值 -0.000835。</p>
+  <div class="two">
+    <div>
+      <div class="label">第一套</div>
+      <pre>Context: Middle East &amp; North Africa.
+Question (transcribed from speech): {question}
+Examine the image and answer the question directly in 1 to 2 concise sentences in Modern Standard Arabic. Include the exact entity name or cultural fact if relevant. Do not repeat the question, do not add greetings or explanations, and output only the answer.</pre>
+    </div>
+    <div>
+      <div class="label">第二套</div>
+      <pre>Context: Middle East &amp; North Africa.
+Question : {question}
+Examine the image and answer the question directly in 1 to 2 concise sentences in Modern Standard Arabic. Include the exact entity name or cultural fact if relevant. Do not repeat the question, do not add greetings or explanations, and output only the answer.</pre>
+    </div>
+  </div>
+</article>
+<article class="prompt">
+  <h3>埃及阿拉伯语 · mena_arz · 句子</h3>
+  <p class="note">这条赛道上更好的是第一套。第一套 F1 0.786848，第二套 F1 0.786006，差值 -0.000842。</p>
+  <div class="two">
+    <div>
+      <div class="label">第一套</div>
+      <pre>Context: Middle East &amp; North Africa.
+Question (transcribed from speech): {question}
+Examine the image and answer the question directly in 1 to 2 concise sentences in Egyptian Arabic. Include the exact entity name or cultural fact if relevant. Do not repeat the question, do not add greetings or explanations, and output only the answer.</pre>
+    </div>
+    <div>
+      <div class="label">第二套</div>
+      <pre>Context: Middle East &amp; North Africa.
+Question : {question}
+Examine the image and answer the question directly in 1 to 2 concise sentences in Egyptian Arabic. Include the exact entity name or cultural fact if relevant. Do not repeat the question, do not add greetings or explanations, and output only the answer.</pre>
+    </div>
+  </div>
+</article>
+<article class="prompt">
+  <h3>黎凡特阿拉伯语 · mena_ajp · 句子</h3>
+  <p class="note">这条赛道上更好的是第二套。第一套 F1 0.789508，第二套 F1 0.791338，差值 +0.001830。</p>
+  <div class="two">
+    <div>
+      <div class="label">第一套</div>
+      <pre>Context: Middle East &amp; North Africa.
+Question (transcribed from speech): {question}
+Examine the image and answer the question directly in 1 to 2 concise sentences in Levantine Arabic. Include the exact entity name or cultural fact if relevant. Do not repeat the question, do not add greetings or explanations, and output only the answer.</pre>
+    </div>
+    <div>
+      <div class="label">第二套</div>
+      <pre>Context: Middle East &amp; North Africa.
+Question : {question}
+Examine the image and answer the question directly in 1 to 2 concise sentences in Levantine Arabic. Include the exact entity name or cultural fact if relevant. Do not repeat the question, do not add greetings or explanations, and output only the answer.</pre>
+    </div>
+  </div>
+</article>
+<article class="prompt">
+  <h3>孟加拉语 · bangladesh_bn · 短语</h3>
+  <p class="note">这条赛道上更好的是第二套。第一套 F1 0.894105，第二套 F1 0.894477，差值 +0.000372。</p>
+  <div class="two">
+    <div>
+      <div class="label">第一套</div>
+      <pre>Context: Bangladesh.
+Question (transcribed from speech): {question}
+Examine the image and give the direct, minimal answer in Bangla as a single word, number, or short phrase (1 to 5 words). If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+    <div>
+      <div class="label">第二套</div>
+      <pre>Context: Bangladesh.
+Question : {question}
+Examine the image and give the direct, minimal answer in Bangla as a single word, number, or short phrase. If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+  </div>
+</article>
+<article class="prompt">
+  <h3>阿姆哈拉语 · ethiopia_am · 短语</h3>
+  <p class="note">这条赛道上更好的是第二套。第一套 F1 0.893107，第二套 F1 0.895335，差值 +0.002228。</p>
+  <div class="two">
+    <div>
+      <div class="label">第一套</div>
+      <pre>Context: Ethiopia.
+Question (transcribed from speech): {question}
+Examine the image and give the direct, minimal answer in Amharic as a single word, number, or short phrase (1 to 5 words). If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+    <div>
+      <div class="label">第二套</div>
+      <pre>Context: Ethiopia.
+Question : {question}
+Examine the image and give the direct, minimal answer in Amharic as a single word, number, or short phrase. If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+  </div>
+</article>
+<article class="prompt">
+  <h3>阿萨姆语 · india_as · 短语</h3>
+  <p class="note">这条赛道上更好的是第二套。第一套 F1 0.873196，第二套 F1 0.878253，差值 +0.005057。</p>
+  <div class="two">
+    <div>
+      <div class="label">第一套</div>
+      <pre>Context: India.
+Question (transcribed from speech): {question}
+Examine the image and give the direct, minimal answer in Assamese as a single word, number, or short phrase (1 to 5 words). If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+    <div>
+      <div class="label">第二套</div>
+      <pre>Context: India.
+Question : {question}
+Examine the image and give the direct, minimal answer in Assamese as a single word, number, or short phrase. If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+  </div>
+</article>
+<article class="prompt">
+  <h3>古吉拉特语 · india_gu · 短语</h3>
+  <p class="note">这条赛道上更好的是第二套。第一套 F1 0.896846，第二套 F1 0.897556，差值 +0.000710。</p>
+  <div class="two">
+    <div>
+      <div class="label">第一套</div>
+      <pre>Context: India.
+Question (transcribed from speech): {question}
+Examine the image and give the direct, minimal answer in Gujarati as a single word, number, or short phrase (1 to 5 words). If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+    <div>
+      <div class="label">第二套</div>
+      <pre>Context: India.
+Question : {question}
+Examine the image and give the direct, minimal answer in Gujarati as a single word, number, or short phrase. If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+  </div>
+</article>
+<article class="prompt">
+  <h3>印地语 · india_hi · 短语</h3>
+  <p class="note">这条赛道上更好的是第一套。第一套 F1 0.887286，第二套 F1 0.887098，差值 -0.000188。</p>
+  <div class="two">
+    <div>
+      <div class="label">第一套</div>
+      <pre>Context: India.
+Question (transcribed from speech): {question}
+Examine the image and give the direct, minimal answer in Hindi as a single word, number, or short phrase (1 to 5 words). If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+    <div>
+      <div class="label">第二套</div>
+      <pre>Context: India.
+Question : {question}
+Examine the image and give the direct, minimal answer in Hindi as a single word, number, or short phrase. If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+  </div>
+</article>
+<article class="prompt">
+  <h3>马拉地语 · india_mr · 短语</h3>
+  <p class="note">这条赛道上更好的是第二套。第一套 F1 0.873229，第二套 F1 0.876150，差值 +0.002921。</p>
+  <div class="two">
+    <div>
+      <div class="label">第一套</div>
+      <pre>Context: India.
+Question (transcribed from speech): {question}
+Examine the image and give the direct, minimal answer in Marathi as a single word, number, or short phrase (1 to 5 words). If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+    <div>
+      <div class="label">第二套</div>
+      <pre>Context: India.
+Question : {question}
+Examine the image and give the direct, minimal answer in Marathi as a single word, number, or short phrase. If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+  </div>
+</article>
+<article class="prompt">
+  <h3>泰卢固语 · india_te · 短语</h3>
+  <p class="note">这条赛道上更好的是第二套。第一套 F1 0.892835，第二套 F1 0.897301，差值 +0.004466。</p>
+  <div class="two">
+    <div>
+      <div class="label">第一套</div>
+      <pre>Context: India.
+Question (transcribed from speech): {question}
+Examine the image and give the direct, minimal answer in Telugu as a single word, number, or short phrase (1 to 5 words). If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+    <div>
+      <div class="label">第二套</div>
+      <pre>Context: India.
+Question : {question}
+Examine the image and give the direct, minimal answer in Telugu as a single word, number, or short phrase. If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+  </div>
+</article>
+<article class="prompt">
+  <h3>意大利语 · italy_it · 短语</h3>
+  <p class="note">这条赛道上更好的是第一套。第一套 F1 0.847751，第二套 F1 0.845352，差值 -0.002399。</p>
+  <div class="two">
+    <div>
+      <div class="label">第一套</div>
+      <pre>Context: Italy.
+Question (transcribed from speech): {question}
+Examine the image and give the direct, minimal answer in Italian as a single word, number, or short phrase (1 to 5 words). If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+    <div>
+      <div class="label">第二套</div>
+      <pre>Context: Italy.
+Question : {question}
+Examine the image and give the direct, minimal answer in Italian as a single word, number, or short phrase. If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+  </div>
+</article>
+<article class="prompt">
+  <h3>尼泊尔语 · nepal_ne · 短语</h3>
+  <p class="note">这条赛道上更好的是第二套。第一套 F1 0.878672，第二套 F1 0.887038，差值 +0.008366。</p>
+  <div class="two">
+    <div>
+      <div class="label">第一套</div>
+      <pre>Context: Nepal.
+Question (transcribed from speech): {question}
+Examine the image and give the direct, minimal answer in Nepali as a single word, number, or short phrase (1 to 5 words). If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+    <div>
+      <div class="label">第二套</div>
+      <pre>Context: Nepal.
+Question : {question}
+Examine the image and give the direct, minimal answer in Nepali as a single word, number, or short phrase. If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+  </div>
+</article>
+<article class="prompt">
+  <h3>乌尔都语 · pakistan_ur · 短语</h3>
+  <p class="note">这条赛道上更好的是第二套。第一套 F1 0.883607，第二套 F1 0.884851，差值 +0.001244。</p>
+  <div class="two">
+    <div>
+      <div class="label">第一套</div>
+      <pre>Context: Pakistan.
+Question (transcribed from speech): {question}
+Examine the image and give the direct, minimal answer in Urdu as a single word, number, or short phrase (1 to 5 words). If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+    <div>
+      <div class="label">第二套</div>
+      <pre>Context: Pakistan.
+Question : {question}
+Examine the image and give the direct, minimal answer in Urdu as a single word, number, or short phrase. If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+  </div>
+</article>
+<article class="prompt">
+  <h3>僧伽罗语 · sri_lanka_si · 短语</h3>
+  <p class="note">这条赛道上更好的是第一套。第一套 F1 0.890926，第二套 F1 0.889237，差值 -0.001689。</p>
+  <div class="two">
+    <div>
+      <div class="label">第一套</div>
+      <pre>Context: Sri Lanka.
+Question (transcribed from speech): {question}
+Examine the image and give the direct, minimal answer in Sinhala as a single word, number, or short phrase (1 to 5 words). If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+    <div>
+      <div class="label">第二套</div>
+      <pre>Context: Sri Lanka.
+Question : {question}
+Examine the image and give the direct, minimal answer in Sinhala as a single word, number, or short phrase. If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+  </div>
+</article>
+<article class="prompt">
+  <h3>斯瓦希里语 · tanzania_sw · 短语</h3>
+  <p class="note">这条赛道上更好的是第二套。第一套 F1 0.848049，第二套 F1 0.849393，差值 +0.001344。</p>
+  <div class="two">
+    <div>
+      <div class="label">第一套</div>
+      <pre>Context: Tanzania.
+Question (transcribed from speech): {question}
+Examine the image and give the direct, minimal answer in Swahili as a single word, number, or short phrase (1 to 5 words). If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+    <div>
+      <div class="label">第二套</div>
+      <pre>Context: Tanzania.
+Question : {question}
+Examine the image and give the direct, minimal answer in Swahili as a single word, number, or short phrase. If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+  </div>
+</article>
+<article class="prompt">
+  <h3>土耳其语 · turkey_tr · 短语</h3>
+  <p class="note">这条赛道上更好的是第二套。第一套 F1 0.876745，第二套 F1 0.878861，差值 +0.002116。</p>
+  <div class="two">
+    <div>
+      <div class="label">第一套</div>
+      <pre>Context: Türkiye.
+Question (transcribed from speech): {question}
+Examine the image and give the direct, minimal answer in Turkish as a single word, number, or short phrase (1 to 5 words). If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+    <div>
+      <div class="label">第二套</div>
+      <pre>Context: Türkiye.
+Question : {question}
+Examine the image and give the direct, minimal answer in Turkish as a single word, number, or short phrase. If the question asks for visible text or a number, copy it exactly as shown. Do NOT write a full sentence, do NOT repeat the question, and do NOT explain. Output only the answer.</pre>
+    </div>
+  </div>
+</article>
+</section>
+
+<section id="scores">
+  <h2>17 语对照：第一套和第二套</h2>
+  <p>每一行加粗的是该赛道两套里更高的 F1。覆盖率都是 1.0。BLEU 是语料 BLEU。</p>
+  <table>
+    <thead>
+      <tr><th>语种</th><th>题型</th><th>Dev 题数</th><th>第一套 F1</th><th>第二套 F1</th><th>第二套 − 第一套</th><th>第一套 BLEU</th><th>第二套 BLEU</th></tr>
+    </thead>
+    <tbody>
+      <tr class="sent"><td>英语<div class="id">mena_en</div></td><td>句子</td><td>1000</td><td>0.865039</td><td class="best"><strong>0.865764</strong></td><td class="up">+0.000725</td><td>34.26</td><td>34.64</td></tr><tr class="sent"><td>现代标准阿拉伯语<div class="id">mena_msa</div></td><td>句子</td><td>1000</td><td class="best"><strong>0.796793</strong></td><td>0.795958</td><td class="down">-0.000835</td><td>23.40</td><td>23.13</td></tr><tr class="sent"><td>埃及阿拉伯语<div class="id">mena_arz</div></td><td>句子</td><td>1000</td><td class="best"><strong>0.786848</strong></td><td>0.786006</td><td class="down">-0.000842</td><td>22.29</td><td>22.16</td></tr><tr class="sent"><td>黎凡特阿拉伯语<div class="id">mena_ajp</div></td><td>句子</td><td>1000</td><td>0.789508</td><td class="best"><strong>0.791338</strong></td><td class="up">+0.001830</td><td>23.16</td><td>23.49</td></tr><tr class=""><td>孟加拉语<div class="id">bangladesh_bn</div></td><td>短语</td><td>997</td><td>0.894105</td><td class="best"><strong>0.894477</strong></td><td class="up">+0.000372</td><td>54.66</td><td>54.65</td></tr><tr class=""><td>阿姆哈拉语<div class="id">ethiopia_am</div></td><td>短语</td><td>997</td><td>0.893107</td><td class="best"><strong>0.895335</strong></td><td class="up">+0.002228</td><td>45.54</td><td>47.11</td></tr><tr class=""><td>阿萨姆语<div class="id">india_as</div></td><td>短语</td><td>751</td><td>0.873196</td><td class="best"><strong>0.878253</strong></td><td class="up">+0.005057</td><td>52.59</td><td>53.55</td></tr><tr class=""><td>古吉拉特语<div class="id">india_gu</div></td><td>短语</td><td>974</td><td>0.896846</td><td class="best"><strong>0.897556</strong></td><td class="up">+0.000710</td><td>56.57</td><td>56.96</td></tr><tr class=""><td>印地语<div class="id">india_hi</div></td><td>短语</td><td>999</td><td class="best"><strong>0.887286</strong></td><td>0.887098</td><td class="down">-0.000188</td><td>49.81</td><td>50.83</td></tr><tr class=""><td>马拉地语<div class="id">india_mr</div></td><td>短语</td><td>999</td><td>0.873229</td><td class="best"><strong>0.876150</strong></td><td class="up">+0.002921</td><td>50.37</td><td>51.91</td></tr><tr class=""><td>泰卢固语<div class="id">india_te</div></td><td>短语</td><td>960</td><td>0.892835</td><td class="best"><strong>0.897301</strong></td><td class="up">+0.004466</td><td>58.54</td><td>58.70</td></tr><tr class=""><td>意大利语<div class="id">italy_it</div></td><td>短语</td><td>1000</td><td class="best"><strong>0.847751</strong></td><td>0.845352</td><td class="down">-0.002399</td><td>43.67</td><td>42.62</td></tr><tr class=""><td>尼泊尔语<div class="id">nepal_ne</div></td><td>短语</td><td>1000</td><td>0.878672</td><td class="best"><strong>0.887038</strong></td><td class="up">+0.008366</td><td>53.62</td><td>56.49</td></tr><tr class=""><td>乌尔都语<div class="id">pakistan_ur</div></td><td>短语</td><td>1000</td><td>0.883607</td><td class="best"><strong>0.884851</strong></td><td class="up">+0.001244</td><td>52.68</td><td>53.92</td></tr><tr class=""><td>僧伽罗语<div class="id">sri_lanka_si</div></td><td>短语</td><td>997</td><td class="best"><strong>0.890926</strong></td><td>0.889237</td><td class="down">-0.001689</td><td>57.58</td><td>55.57</td></tr><tr class=""><td>斯瓦希里语<div class="id">tanzania_sw</div></td><td>短语</td><td>1000</td><td>0.848049</td><td class="best"><strong>0.849393</strong></td><td class="up">+0.001344</td><td>48.85</td><td>50.17</td></tr><tr class=""><td>土耳其语<div class="id">turkey_tr</div></td><td>短语</td><td>998</td><td>0.876745</td><td class="best"><strong>0.878861</strong></td><td class="up">+0.002116</td><td>54.85</td><td>56.16</td></tr>
+      <tr class="mean"><td>17 语平均</td><td></td><td></td><td>0.863208</td><td class="best"><strong>0.864704</strong></td><td class="up">+0.001496</td><td></td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="english">
+  <h2>英语：三版提示词</h2>
+  <p>英语 Dev 仍是 1000 题。官方提示词没有 17 语混训分数，所以这张表把英语上实际跑过的设置放在一起。加粗的是这一列最高分。</p>
+  <table>
+    <thead>
+      <tr><th>设置</th><th>提示词</th><th>BERTScore-F1</th><th>BLEU</th><th>ROUGE-L</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>17 语混训</td><td>第一套</td><td>0.865039</td><td>34.26</td><td>0.5259</td></tr>
+      <tr><td>17 语混训</td><td>第二套</td><td>0.865764</td><td>34.64</td><td>0.5271</td></tr>
+      <tr><td>英语单语</td><td>第二套</td><td class="best"><strong>0.866095</strong></td><td>34.80</td><td>0.5309</td></tr>
+      <tr><td>英语单语，从头训</td><td>官方提示词</td><td>0.865256</td><td>34.40</td><td>0.5282</td></tr>
+      <tr><td>英语单语第二套权重，只改推理提示词</td><td>官方提示词</td><td>0.864267</td><td>34.07</td><td>0.5256</td></tr>
+    </tbody>
+  </table>
+  <p>同一套英语单语第二套权重，推理时改成官方提示词，F1 从 0.866095 降到 0.864267。官方提示词从头训到 0.865256，仍低于第二套英语单语，也略低于第二套 17 语混训。</p>
+</section>
+
+<section id="later">
+  <h2>后面几轮没有换提示词</h2>
+  <p>CulturalGround 第一阶段、第二阶段、第二阶段第 2 轮，以及后来的英语 GRPO，用的都是第二套提示词原文。那些实验比较的是训练数据和训练方法，不是新的提示词版本。</p>
+  <p>第二套 17 语混训仍是 17 语平均的对照基准：0.864704。CulturalGround 第二阶段第 1 轮 17 语平均 0.862891，第 2 轮 0.864151，都没有超过第二套混训。CulturalGround 第一阶段英语只有 0.778097。</p>
+</section>
+</main>
+</body>
+</html>
